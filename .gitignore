@@ -1,0 +1,11 @@
+config/config.local
+build/
+out/
+*.o
+*.d
+*.elf
+*.bin
+*.cdi
+__pycache__/
+third_party/*
+HUMAN.md
