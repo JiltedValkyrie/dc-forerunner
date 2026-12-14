@@ -64,6 +64,36 @@ Every review say RAM, VRAM, audio-chip cost in numbers (KB). Send BACK if: resid
 - No per-frame printf without once-guard or cap (serial 115200 baud: 1 KB = 94 ms).
 - Test/build workers hidden: stdout/stderr to own log, no console, no error popup.
 
+## Written text (HARD)
+
+- No people in text: never "the owner", "her order", "lead said", session or agent name, anyone's words. Comments, docs, commits, issues, tracker rows say decision + date only ("decision 2026-12-14: keep rumble").
+- Follow WRITING.md (user global) for anything a person read. Docs say what, how use, settings, pitfalls. No lab note, run ID, timing, build tag, history ("was X, now Y"); git is record.
+- Code comment short, say what code do. Tracker ID, date, departure essay, research go tracker, not code.
+
+## Code gate before review or commit (HARD)
+
+- No review, no commit without all three: SH4ZAM, KOSMOS Maths, beauty pass (DREAMCAST.md, user global).
+- No libc memcpy / memset / <math.h>: shz_ or ksma_. Missing routine: write in KOSMOS Maths (header-only, inputs, alignment, error bound, host test).
+- Graphics swap in or out of VRAM: SH4DER-PVR PVR DMA both ways, ONE queue owns channel. Never pvr_txr_load, sq_cpy, CPU loop for it.
+- Beauty: line <= 100 char; one struct field, one enum value per line; one statement per line; no chained ternary; small named function; named constant; no per-frame snprintf, divide, full-table walk.
+- Aligned only: 2 B on 2, 4 on 4, 8 on 8, DMA / store queue on 32. Never cast file buffer or packed struct to wider pointer (real SH-4 = silent hard lock).
+- Every feature ship its serial rows (once per load / event, capped). Missing = not PASS.
+
+## Review lines (HARD)
+
+- Order: Senior code + beauty first, then Parity. Each report one line each: "SH4ZAM:", "KOSMATHS:", "copies:", "alignment:", "KOS path:", "beauty: Senior pass yes/no", "memory: RAM / VRAM / audio KB". Missing line = not PASS.
+- BLOCK only for: crash or hang, wrong gameplay vs original not accepted, memory gate, alignment, broken build or test. Wording, docs, labels, comments = NOTE, fix same or next change, no resend.
+- Patch to Lead as clean file with md5 and base commit. Lead apply, compile both builds if more than one, then commit.
+- Tests: only modules change touch + pinned golden tests + no-local-paths test. Max 4 shards, below-normal priority. Full suite only for broad change.
+- Test red on HEAD without your patch: say so, name cause and commit. Never hide it.
+- Owner-reported bug = GitHub issue. Report issue number each step (find, fix, commit hash, boot result). Close only after owner boot OK.
+
+## Console test (HARD)
+
+- Real hardware only. No emulator number count.
+- Test ELF shut down what it start (threads, sound, sh4der_pvrx_wait_idle, sh4der_pvrx_wait_hook(0), pvr_shutdown, DMA queue), then RETURN from main: dcload-ip come back. Menu test: quit entry same way.
+- Send by dc-tool-ip started from D:\, one at time (stop old first). No netload.py, no UDP wait. Nobody ever reset console.
+
 ## Version and image
 
 - `src/version.h` = progress percent, 2 digits (`v0.05` = 5 %). Only Lead change it.
@@ -73,7 +103,8 @@ Every review say RAM, VRAM, audio-chip cost in numbers (KB). Send BACK if: resid
 
 - Nothing deleted forever. Ask first with exact path and size. Finished scratch: move to the trash folder the owner names, the owner deletes.
 - Overwrite untracked file = delete. Tracked file can edit.
-- No scratch, worktree, test tree or bake output on C:.
+- No scratch, worktree, test tree or bake output on C:. Scratch on J:\dev\kosmos-scratch; TEMP / TMP set there for every process.
+- Every child process hidden (no console popup). Build output to log FILE, not pipe (hidden pipe stall build).
 
 ## One tracker (HARD)
 
@@ -81,4 +112,4 @@ Every review say RAM, VRAM, audio-chip cost in numbers (KB). Send BACK if: resid
 
 ## Branch (HARD)
 
-`main` stable: only what owner booted and approved. Only Lead merge, after owner go. New work on `feature/<topic>`. No force push, no history rewrite on `main`. Repo private until the owner says otherwise.
+`main` stable: only what owner booted and approved. Only Lead merge or push, after owner go. Session never commit, never switch or make branch. New work on `feature/<topic>`. No force push, no history rewrite on `main`. Repo private until the owner says otherwise.
