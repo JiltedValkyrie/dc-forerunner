@@ -12,13 +12,23 @@ Nothing here is a game. No game assets are in this repository; the build convert
 - `docs/`: the lesson docs (generic), the tracker template (`docs/plans/FEATURE_GAPS.md`), the roadmap hub and the executive-action log.
 - `src/main.c`, `Makefile`: a title screen skeleton (a still and streamed music) that builds with KOS and links SH4ZAM.
 - `tools/`: fresh dependency fetch, config reader, asset step example, build script, LOD tools.
+- `tools/lod/`: mesh decimation and LOD scripts. QEM (quadric error) decimation: `qem_decimate.py` (plain Python, any mesh) and `blender_sealed_qem.py` (inside Blender; welds all parts so a cut opens no crack, keeps UVs). Also hand cuts, impostor views, cross-quad cards and a LOD census. Read `tools/lod/README.md` before cutting a model.
 
 ## Start a new port from it
 
 1. **Copy** this folder to a new folder named `dc-<project>` (your port). Keep the `.git` folder out of the copy and run `git init` for the new repo, or start from a fresh clone.
 2. **Rename placeholders.** Search for `<Game>`, `<project>`, `<source platform>`, `<year>` and fill them in. `AGENTS.md` and `DREAMCAST_MAGIC.md` are the main places.
 3. **Fill the config.** Copy `config/config.example.cfg` to `config/config.local` (gitignored) and fill every key: your disc (`SOURCE_ISO`), KallistiOS (`KOS_BASE`, `KOS_CC_BASE`), `MKDCDISC`, the output folder (`DC_OUT`), `MSYS2_ROOT`, and the image names (`PORT_NAME`, `DC_TITLE`, `DC_VOLUME_ID`).
-4. **Fetch the libraries.** `python tools/fresh_deps.py --ensure` clones SH4ZAM and SH4DER-PVR at their pins into `third_party/` (git-ignored).
+4. **Get SH4DER-PVR.** Copy and paste. SH4ZAM comes inside it, pinned, so there is nothing else to fetch:
+
+       git clone --recurse-submodules https://github.com/JiltedValkyrie/SH4DER-PVR third_party/sh4der-pvr
+
+   Already cloned? Update it:
+
+       git -C third_party/sh4der-pvr pull
+       git -C third_party/sh4der-pvr submodule update --init --recursive
+
+   Forgot `--recurse-submodules`? Run the `submodule update` line above.
 5. **Build.** `powershell -File tools/build.ps1`. The first step runs the asset step (`tools/build_assets.py`), which must be replaced by your own source reader (see below). The second step builds the ELF and writes a test image.
 6. **Replace the example asset step.** `tools/build_assets.py` is an example: it turns one still and one audio file into Dreamcast formats. Write your own reader for your source format; keep it out of the repo's committed text.
 
@@ -34,8 +44,8 @@ The title screen is the first goal: a still and streamed music, on the Dreamcast
 
 | Library | Pin | Use | How it arrives |
 |---|---|---|---|
-| SH4ZAM | v0.10.0 | SH-4 math, always linked | `fresh_deps.py` clones `third_party/sh4zam` |
-| SH4DER-PVR | 76d12c9c | post-processing, per-vertex light, soft character self-shadow; `USE_SH4DER=1` | `fresh_deps.py` clones `third_party/sh4der-pvr` |
+| SH4ZAM | pinned inside SH4DER-PVR | SH-4 math, always linked | comes with SH4DER-PVR (step 4) |
+| SH4DER-PVR | latest `main` | post-processing, per-vertex light, soft character self-shadow; `USE_SH4DER=1` | `git clone --recurse-submodules` (step 4) |
 | KallistiOS | v2.2.0-1050-g568c3404 | the Dreamcast SDK | external, `KOS_BASE` |
 | mkdcdisc | 2b98b0d | disc image | external, `MKDCDISC` |
 
@@ -43,7 +53,7 @@ Full pins and licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The cl
 
 ## Licence
 
-Our own code: MIT, see [LICENSE](LICENSE). Libraries keep their own licences ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Any reference port or reader you use keeps its own licence and is named there; none is vendored here.
+Our own code is public domain, by Jilted Valkyrie, 2026: use it for anything, with no licence or attribution required (see [LICENSE](LICENSE)). Libraries keep their own licences ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Any reference port or reader you use keeps its own licence and is named there; none is vendored here.
 
 ## Credits
 
